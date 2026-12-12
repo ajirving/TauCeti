@@ -68,9 +68,9 @@ theorem signBlocksGL_mem_maxCompact_iff {g : GL {i // ε i = 1} ℂ × GL {i // 
   intro hg
   have hcomm : Commute (signBlocks ε (g.1 : Matrix _ _ ℂ) g.2) (signMatrix ε) :=
     mem_blockDiagonalSubalgebra.1 (signBlocks_mem_blockDiagonalSubalgebra _ _)
-  rw [mem_unitarySubgroup_GL_iff_mem_unitaryGroup, mem_unitaryGroup_iff', coe_signBlocksGL] at hg
-  rw [mem_unitaryGroupOf_iff, coe_signBlocksGL, Matrix.mul_assoc, ← hcomm.eq, ← Matrix.mul_assoc,
-    hg, Matrix.one_mul]
+  rw [mem_unitarySubgroup_GL_iff_mem_unitaryGroup, coe_signBlocksGL] at hg
+  rw [mem_unitaryGroupOf_iff, coe_signBlocksGL]
+  exact (commute_unitary_iff_star_left_conjugate hg).1 hcomm
 
 variable (ε) in
 /-- The block diagonal homomorphism `K_1 × K_1 → K_ε` for the sign blocks of `ε`. -/
@@ -80,17 +80,10 @@ private def signBlocksHom :
   ((signBlocksGL ε ℂ).comp ((maxCompact 1).subtype.prodMap (maxCompact 1).subtype)).codRestrict _
     fun g ↦ signBlocksGL_mem_maxCompact_iff.2 ⟨g.1.property, g.2.property⟩
 
-private theorem coe_signBlocksHom
-    (g : maxCompact (1 : {i // ε i = 1} → ℤˣ) × maxCompact (1 : {i // ¬ε i = 1} → ℤˣ)) :
-    ((signBlocksHom ε g : GL ι ℂ) : Matrix ι ι ℂ) =
-      signBlocks ε ((g.1 : GL {i // ε i = 1} ℂ) : Matrix _ _ ℂ)
-        ((g.2 : GL {i // ¬ε i = 1} ℂ) : Matrix _ _ ℂ) := by
-  simp [signBlocksHom]
-
 private theorem signBlocksHom_bijective : Function.Bijective (signBlocksHom ε) := by
-  refine ⟨fun g h hgh ↦ ?_, fun k ↦ ?_⟩
-  · have := signBlocksGL_injective (congrArg (fun k : maxCompact ε ↦ (k : GL ι ℂ)) hgh)
-    exact Prod.ext (Subtype.ext (congrArg Prod.fst this)) (Subtype.ext (congrArg Prod.snd this))
+  refine ⟨(MonoidHom.injective_codRestrict _ _ _).2 ?_, fun k ↦ ?_⟩
+  · exact signBlocksGL_injective.comp
+      ((maxCompact 1).subtype_injective.prodMap (maxCompact 1).subtype_injective)
   · have hk := (mem_maxCompact_iff_mem_blockDiagonalSubalgebra ε
       ((mem_maxCompact_iff ε).1 k.property).1).1 k.property
     obtain ⟨g, hg⟩ := exists_signBlocksGL_eq hk
@@ -99,7 +92,10 @@ private theorem signBlocksHom_bijective : Function.Bijective (signBlocksHom ε) 
 
 private theorem continuous_signBlocksHom : Continuous (signBlocksHom ε) := by
   have hval : Continuous fun g ↦ ((signBlocksHom ε g : GL ι ℂ) : Matrix ι ι ℂ) := by
-    simp_rw [coe_signBlocksHom]
+    change Continuous fun g : maxCompact (1 : {i // ε i = 1} → ℤˣ) ×
+        maxCompact (1 : {i // ¬ε i = 1} → ℤˣ) ↦
+      ((signBlocksGL ε ℂ ((g.1 : GL _ ℂ), (g.2 : GL _ ℂ)) : GL ι ℂ) : Matrix ι ι ℂ)
+    simp_rw [coe_signBlocksGL]
     fun_prop
   exact continuous_induced_rng.2
     (((maxCompact ε).subtype.comp (signBlocksHom ε)).continuous_iff_continuous_val.2 hval)
@@ -125,8 +121,9 @@ theorem coe_signBlocksEquiv
     (g : maxCompact (1 : {i // ε i = 1} → ℤˣ) × maxCompact (1 : {i // ¬ε i = 1} → ℤˣ)) :
     ((signBlocksEquiv ε g : GL ι ℂ) : Matrix ι ι ℂ) =
       signBlocks ε ((g.1 : GL {i // ε i = 1} ℂ) : Matrix _ _ ℂ)
-        ((g.2 : GL {i // ¬ε i = 1} ℂ) : Matrix _ _ ℂ) :=
-  coe_signBlocksHom g
+        ((g.2 : GL {i // ¬ε i = 1} ℂ) : Matrix _ _ ℂ) := by
+  change ((signBlocksGL ε ℂ ((g.1 : GL _ ℂ), (g.2 : GL _ ℂ)) : GL ι ℂ) : Matrix ι ι ℂ) = _
+  exact coe_signBlocksGL _
 
 /-- The blocks of `(signBlocksEquiv ε).symm k` are the diagonal blocks of `k`. -/
 @[simp]

@@ -14,6 +14,7 @@ public import TauCeti.Analysis.Matrix.UnitaryGroup.Torus
 public import TauCeti.Analysis.HeisenbergModel.Fock.Basic
 public import TauCeti.Topology.Algebra.Group.FirstCountable
 public import TauCeti.Topology.Algebra.Group.Units
+public import TauCeti.Topology.Bases
 public import TauCeti.Topology.Instances.Matrix
 public import TauCeti.Topology.Algebra.Matrix.UnitaryGroup.Basic
 public import TauCeti.Topology.Algebra.Matrix.GeneralLinearGroup.PrincipalMinorProd
@@ -129,11 +130,6 @@ theorem isCompact_maxCompact : IsCompact (maxCompact ε : Set (GL ι ℂ)) := by
 
 instance : CompactSpace (maxCompact ε) :=
   isCompact_iff_compactSpace.1 (isCompact_maxCompact ε)
-
-/-- `K_ε` is second countable, as a subspace of `GL ι ℂ`; with its Borel σ-algebra, products of
-`K_ε` with other second countable groups are then Borel spaces. -/
-instance : SecondCountableTopology (maxCompact ε) :=
-  TopologicalSpace.Subtype.secondCountableTopology _
 
 noncomputable instance : MeasurableSpace (maxCompact ε) := borel _
 

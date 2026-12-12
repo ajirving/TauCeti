@@ -207,9 +207,9 @@ theorem diagChar_signBlocks [Fintype ι] {L : Type*} [DivisionCommMonoid L] [Zer
     (a : Matrix {i // ε i = 1} {i // ε i = 1} L) (b : Matrix {i // ¬ε i = 1} {i // ¬ε i = 1} L) :
     diagChar w (signBlocks ε a b) =
       diagChar (fun i : {i // ε i = 1} ↦ w i) a * diagChar (fun i : {i // ¬ε i = 1} ↦ w i) b := by
-  simp only [diagChar_def, ← (Equiv.sumCompl (ε · = 1)).prod_comp, Fintype.prod_sum_type,
-    Equiv.sumCompl_apply_inl, Equiv.sumCompl_apply_inr, signBlocks_apply_pos_pos,
-    signBlocks_apply_neg_neg]
+  rw [diagChar_def, diagChar_def, diagChar_def,
+    ← Fintype.prod_subtype_mul_prod_subtype (ε · = 1) fun i ↦ signBlocks ε a b i i ^ w i]
+  simp only [signBlocks_apply_pos_pos, signBlocks_apply_neg_neg]
 
 /-- The matrices commuting with `diag ε` are exactly the block diagonal matrices
 `signBlocks ε a b`. -/
@@ -255,16 +255,6 @@ theorem signBlocksGL_injective : Function.Injective (signBlocksGL ε R) :=
   (Equiv.reindexGL _ R).injective.comp fromBlocksGL_injective
 
 end Ring
-
-/-- A block diagonal invertible matrix is triangular for a ranking `o` exactly when its blocks are
-triangular for the restrictions of `o`. -/
-theorem signBlocksGL_mem_blockTriangularGroup_iff [CommRing R] {α : Type*} [LinearOrder α]
-    {o : ι → α}
-    {g : GL {i // ε i = 1} R × GL {i // ¬ε i = 1} R} :
-    signBlocksGL ε R g ∈ blockTriangularGroup R o ↔
-      g.1 ∈ blockTriangularGroup R (fun i : {i // ε i = 1} ↦ o i) ∧
-        g.2 ∈ blockTriangularGroup R (fun i : {i // ¬ε i = 1} ↦ o i) := by
-  simp [blockTriangular_signBlocks_iff]
 
 /-- An invertible matrix commuting with `diag ε` is the block diagonal matrix of two invertible
 blocks. -/
